@@ -8680,12 +8680,12 @@ model:
 
     #[test]
     fn docs_cover_every_agent_display_name() {
-        let readme = include_str!("../README.md");
+        let readme = include_str!("../README-WINDOWS.md");
         let setup = include_str!("../docs/AGENT_SETUP.md");
         for agent in AGENTS {
             assert!(
                 readme.contains(agent.display_name),
-                "README.md missing agent display_name `{}` (id: `{}`)",
+                "README-WINDOWS.md missing agent display_name `{}` (id: `{}`)",
                 agent.display_name,
                 agent.id
             );

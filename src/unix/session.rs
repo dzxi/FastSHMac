@@ -106,7 +106,7 @@ impl Sessions {
                         buffer: process.buffer.clone(),
                         consumer: tokio::sync::Mutex::new(Some(process.stdin())),
                     });
-                    tokio::spawn(process.monitor(512 * 1024, None, session.stop.clone()));
+                    drop(process.supervise(512 * 1024, None, session.stop.clone()));
                     let id = format!("s{}", self.next.fetch_add(1, Ordering::Relaxed) + 1);
                     all.insert(id.clone(), session.clone());
                     (id, session)

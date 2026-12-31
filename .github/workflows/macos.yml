@@ -52,3 +52,11 @@ jobs:
             fastsh-mac-*.tar.gz
             benchmark.json
           retention-days: 14
+      - name: Smoke-test Codex and Claude Code in disposable homes
+        env:
+          CI: "true"
+        run: |
+          npm install --prefix "$RUNNER_TEMP/clients" --no-audit --no-fund \
+            @openai/codex@0.180.0 @anthropic-ai/claude-code@2.1.358
+          export PATH="$RUNNER_TEMP/clients/node_modules/.bin:$PATH"
+          python3 scripts/check_clients.py target/release/fastsh

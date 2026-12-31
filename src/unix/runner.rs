@@ -2,6 +2,7 @@
 use anyhow::{ensure, Context, Result};
 use futures::{stream, StreamExt};
 use serde::{Deserialize, Serialize};
+use std::sync::LazyLock;
 use std::{
     collections::BTreeMap,
     os::unix::process::ExitStatusExt,
@@ -15,7 +16,18 @@ use tokio::{
     sync::Notify,
     time::{sleep, timeout},
 };
-use tokio_util::sync::CancellationToken;
+use tokio_util::{sync::CancellationToken, task::TaskTracker};
+
+// A single CLI invocation or MCP server owns these monitors. Give them a
+// chance to reap their direct children even when the caller disappears.
+static MONITORS: LazyLock<TaskTracker> = LazyLock::new(TaskTracker::new);
+static SHUTDOWN: LazyLock<CancellationToken> = LazyLock::new(CancellationToken::new);
+
+pub async fn shutdown() {
+    SHUTDOWN.cancel();
+    MONITORS.close();
+    let _ = timeout(Duration::from_secs(2), MONITORS.wait()).await;
+}
 
 pub type Env = BTreeMap<String, String>;
 
@@ -114,6 +126,7 @@ pub enum Input {
 
 impl Process {
     pub fn spawn(job: &Job, input: Input) -> Result<Self> {
+        ensure!(!SHUTDOWN.is_cancelled(), "runner shutting down");
         ensure!(!job.cmd.trim().is_empty(), "empty command");
         let mut cmd = Command::new("/bin/sh");
         if let Some(cwd) = &job.cwd {
@@ -167,7 +180,16 @@ impl Process {
         self.child.stdin.take().unwrap()
     }
 
-    pub async fn monitor(mut self, limit: usize, ms: Option<u64>, stop: CancellationToken) {
+    pub fn supervise(
+        self,
+        limit: usize,
+        ms: Option<u64>,
+        stop: CancellationToken,
+    ) -> tokio::task::JoinHandle<()> {
+        MONITORS.spawn(self.monitor(limit, ms, stop))
+    }
+
+    async fn monitor(mut self, limit: usize, ms: Option<u64>, stop: CancellationToken) {
         let out = self.child.stdout.take().unwrap();
         let err = self.child.stderr.take().unwrap();
         let drains = async {
@@ -192,6 +214,7 @@ impl Process {
                 s = self.child.wait() => break Some(s),
                 _ = &mut deadline => { expired = true; break None; },
                 _ = stop.cancelled() => break None,
+                _ = SHUTDOWN.cancelled() => break None,
                 res = &mut drains, if finished.is_none() => {
                     finished = Some(res);
                     if matches!(finished, Some(Err(_))) {break None;}
@@ -267,7 +290,9 @@ pub async fn run(job: Job, inherit: bool, stop: CancellationToken, limit: usize)
         },
     )?;
     let buffer = process.buffer.clone();
-    process.monitor(limit, job.timeout_ms, stop).await;
+    let child_stop = stop.child_token();
+    let _cancel_on_drop = child_stop.clone().drop_guard();
+    process.supervise(limit, job.timeout_ms, child_stop).await?;
     let data = buffer.data.lock().unwrap();
     Ok(Output {
         stdout: String::from_utf8_lossy(&data.stdout).into_owned(),

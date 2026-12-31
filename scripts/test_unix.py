@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import re
 import shlex
+import signal
 import subprocess as sp
 import sys
 import tempfile
@@ -180,7 +181,20 @@ class MCP(Temp):
         c.tool("session", action="start", cmd="echo $$ > pid; exec sleep 30")
         pid = wait_for_file(self.root / "pid")
         c.close()
-        gone(pid)
+        with self.assertRaises(ProcessLookupError):
+            os.kill(pid, 0)
+
+    def test_server_signals_reap_direct_children(self):
+        for sig in [signal.SIGTERM, signal.SIGINT, signal.SIGHUP]:
+            c = Client(BIN, cwd=self.root)
+            s = c.tool("session", action="start", cmd="echo $$; exec sleep 30", wait_ms=2000)
+            pid = int(s.splitlines()[1])
+            c.proc.send_signal(sig)
+            self.assertEqual(c.proc.wait(4), 128+sig)
+            c.proc.stdin.close()
+            c.proc.stdout.close()
+            with self.assertRaises(ProcessLookupError):
+                os.kill(pid, 0)
 
 
 class Installer(Temp):

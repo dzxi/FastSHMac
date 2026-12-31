@@ -112,6 +112,7 @@ pub fn main() -> Result<()> {
             _=interrupt.recv()=>Ok(130),
         }
     });
+    runtime.block_on(runner::shutdown());
     // Tokio stdin may have a blocking read outstanding when an MCP host sends SIGTERM.
     runtime.shutdown_timeout(std::time::Duration::from_millis(250));
     let code = code?;

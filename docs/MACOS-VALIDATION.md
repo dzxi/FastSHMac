@@ -28,6 +28,8 @@ python3 scripts/test_unix.py target/release/fastsh
 python3 scripts/bench_unix.py target/release/fastsh --warmup 3 --runs 30 > benchmark.json
 ```
 
+To test installed CLIs in disposable homes without model calls, use `python3 scripts/check_clients.py target/release/fastsh` (optionally `--only codex` or `--only claude-code`). The script checks Claude Code connection status and uses the experimental Codex app-server API to list tools and invoke run. API changes can affect this check independently of stdio compatibility. CI installs pinned npm clients in a runner temporary directory.
+
 The Python suite uses temporary homes and real pipes. It checks stdio initialization, tool discovery and errors, client cancellation, EOF, parallel jobs, ordering, process groups, escaped pipe holders, repeated session cleanup, UTF-8 budgets, shell parity, path handling and reversible config edits. To inspect the actual clients follow the README in a disposable profile. Never run a production client with an untrusted server binary.
 
 ## Local benchmark design
