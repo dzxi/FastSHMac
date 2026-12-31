@@ -1,3 +1,5 @@
+> **macOS port.** The upstream guide below describes Windows. For Unix commands, supported tools and checks see [README.md](README.md) and [validation](docs/MACOS-VALIDATION.md). Platform entry points are in `src/windows.rs` and `src/unix/`.
+
 # CLAUDE.md
 
 Guidance for **Claude Code** and **Claude Desktop** when using `fastsh` or editing this repo.

@@ -1,0 +1,54 @@
+name: Native macOS
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            arch: arm64
+          - os: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify native architecture and toolchain
+        run: |
+          test "$(uname -m)" = "${{ matrix.arch }}"
+          sw_vers
+          xcode-select -p
+          rustup show active-toolchain
+          rustc -Vv
+      - run: cargo test --locked
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo build --release --locked
+      - name: Exercise CLI, MCP and installer in temporary homes
+        run: |
+          file target/release/fastsh
+          target/release/fastsh doctor
+          python3 scripts/test_unix.py target/release/fastsh
+      - name: Run local benchmarks
+        run: |
+          python3 scripts/bench_unix.py target/release/fastsh > benchmark.json
+          cat benchmark.json
+      - name: Package native build with attribution
+        run: tar -czf fastsh-mac-${{ matrix.arch }}.tar.gz LICENSE README.md -C target/release fastsh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fastsh-mac-${{ matrix.arch }}
+          path: |
+            fastsh-mac-*.tar.gz
+            benchmark.json
+          retention-days: 14

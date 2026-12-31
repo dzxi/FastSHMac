@@ -20,3 +20,4 @@ fastsh-out-*.txt
 Thumbs.db
 .vscode/
 .idea/
+__pycache__/
