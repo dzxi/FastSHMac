@@ -1,3 +1,11 @@
+# Security on macOS
+
+The macOS port executes arbitrary /bin/sh scripts with the server account's permissions. An MCP client can supply commands, cwd and environment. Commands can access network resources and read or modify files, including via symlinks. Use only trusted clients, inspect MCP approval settings and use an independent OS-level sandbox or isolated account if needed. The port rejects --root and FASTSH_ROOT. Session and command output can contain sensitive information, and installer backups contain the original config. Do not attach them to public bug reports.
+
+The remainder of this file documents upstream Windows behavior.
+
+---
+
 # Security Policy & Threat Model
 
 `fastsh` is a local developer command runner and MCP server for Windows 10/11 (`x86_64-pc-windows-msvc`). Fixes apply to the latest release on `main`.

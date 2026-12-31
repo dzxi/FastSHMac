@@ -1,3 +1,9 @@
+# Contributing to the macOS port
+
+Follow the [native build and test procedure](docs/MACOS-VALIDATION.md) on macOS. Use the locked Rust build and disposable client profiles. Keep shared code under src/shared and platform-specific process handling separate. The upstream Windows guide follows.
+
+---
+
 # Contributing to `fastsh`
 
 Requires Windows 10/11 (`x86_64-pc-windows-msvc`) and stable Rust (`rustup`, `cargo`, `clippy`). No external C compiler or OpenSSL is needed (`+crt-static`, SChannel TLS).

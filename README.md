@@ -2,7 +2,7 @@
 
 An **unofficial port** of [QwinkleTee/fastsh 2.0.3](https://github.com/QwinkleTee/fastsh/tree/a7e48b6962de662028d938dd613a7c57643caae6) for Apple Silicon and Intel. Run a shell command, inspect symbols, batch independent checks or keep a pipe-based process alive across MCP calls. The Unix version uses the Mac's `/bin/sh` and system tools.
 
-**Experimental.** See [validation and benchmarks](docs/MACOS-VALIDATION.md) for what has actually run. The [original README](README-WINDOWS.md) and [upstream measurements](BENCHMARKS.md) describe Windows. No Windows timing claim applies here.
+**Experimental.** Native release builds have run on Apple Silicon and Intel GitHub-hosted Macs. See [validation, client checks and benchmarks](docs/MACOS-VALIDATION.md) for the tested revision and limitations. The [original README](README-WINDOWS.md) and [upstream measurements](BENCHMARKS.md) describe Windows. No Windows timing claim applies here.
 
 ## Build and register
 
@@ -43,7 +43,7 @@ codex mcp add fastsh-mac -- "$F" mcp
 claude mcp add --scope user --transport stdio fastsh-mac -- "$F" mcp
 ```
 
-Restart your client. Use `/mcp` to inspect the connection and ask it to run `printf hello` with the FastSh `run` tool. Confirm which tool it actually selected. For an offline protocol test independent of client credentials, run `python3 scripts/test_unix.py "$F"` from the source tree.
+Restart your client. Use `/mcp` to inspect the connection and ask it to run `printf hello` with the FastSh `run` tool. Confirm which tool it actually selected. For an offline protocol test independent of client credentials, run `python3 scripts/test_unix.py "$F"` from the source tree. With both clients on PATH, `python3 scripts/check_clients.py "$F"` also checks discovery and connectivity in temporary profiles without model calls.
 
 ## Use
 
@@ -87,4 +87,4 @@ Only remove the registrations you chose. If a registration has changed, inspect 
 
 ## Attribution
 
-Copyright (c) 2026 fastsh contributors. The original [MIT license](LICENSE) applies. This downstream fork retains upstream history, Windows implementation, schema preparation, code classifiers, slice logic, output processing and tests. The Unix runner, session and client integration, validation and benchmark scripts are downstream work. See the [source audit and plan](docs/MACOS-PORT.md).
+Copyright (c) 2026 fastsh contributors. The original [MIT license](LICENSE) applies. See [third-party notices](docs/THIRD-PARTY-NOTICES.txt) for the locked macOS dependencies. This downstream fork retains upstream history, Windows implementation, schema preparation, code classifiers, slice logic, output processing and tests. The Unix runner, session and client integration, validation and benchmark scripts are downstream work. See the [source audit and plan](docs/MACOS-PORT.md).

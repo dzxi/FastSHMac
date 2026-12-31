@@ -1,10 +1,19 @@
+# FastSh for macOS (unofficial)
+
+See [README.md](README.md) for installation, tools and limits and [validation](docs/MACOS-VALIDATION.md) for native results.
+The fastsh-mac server runs /bin/sh with user permissions. It provides run, run_batch for independent commands, and session for pipe-based background processes. Available helpers are outline, slice and compact. No sandbox, hooks, built-in web tools or Windows-style cache.
+
+The remainder describes upstream Windows FastSh.
+
+---
+
 # fastsh
 
 > Standalone Windows 10/11 Rust binary (`x86_64-pc-windows-msvc`) providing zero-spawn POSIX built-ins, parallel/DAG batching, 64 MB RAM workspace caching, Job Object pipe cleanup, and smart web/output distillation over a 3-tool MCP server.
 
 ## Docs
 
-- [README.md](README.md): Problem overview, showcase, benchmarks, utilities, and 5-second install
+- [README-WINDOWS.md](README-WINDOWS.md): Problem overview, showcase, benchmarks, utilities, and 5-second install
 - [docs/AGENT_SETUP.md](docs/AGENT_SETUP.md): Auto-install scope, drop-in rules, manual client configs, and env vars
 - [BENCHMARKS.md](BENCHMARKS.md): End-to-end agent, web distillation, and microbenchmark results + caveats
 - [SECURITY.md](SECURITY.md): Threat model, `--root` fence boundaries, SSRF guard, and binary verification
